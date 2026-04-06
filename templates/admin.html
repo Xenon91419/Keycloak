@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin</title>
+</head>
+<body>
+
+<h2>👑 Admin Panel</h2>
+
+<div id="data"></div>
+
+<button onclick="goHome()">Home</button>
+
+<script>
+async function loadAdmin() {
+    const res = await fetch("/api/admin-data", {
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    document.getElementById("data").innerText =
+        "Admin Message: " + data.message;
+}
+
+function goHome() {
+    window.location.href = "/";
+}
+
+loadAdmin();
+</script>
+
+</body>
+</html>

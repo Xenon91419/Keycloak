@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IAM App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: auto;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .login { background: #4CAF50; color: white; }
+        .data { background: #2196F3; color: white; }
+        .admin { background: #ff9800; color: white; }
+        .logout { background: #f44336; color: white; }
+
+        #output {
+            margin-top: 20px;
+            text-align: left;
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        #user {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🔐 IAM Dashboard</h2>
+
+    <div id="user">Not logged in</div>
+
+    <button class="login" onclick="login()">Login</button>
+    <button class="data" onclick="getData()">Get Data</button>
+    <button class="admin" onclick="getAdminData()" id="adminBtn" style="display:none;">
+        Admin
+    </button>
+    <button class="logout" onclick="logout()">Logout</button>
+    <button onclick="goProfile()">Profile</button>
+    <button onclick="goAdmin()">Admin Panel</button>
+    
+    <div id="output"></div>
+</div>
+
+<script>
+
+function login() {
+    window.location.href = "/login";
+}
+
+function logout() {
+    window.location.href = "/logout";
+}
+
+async function getData() {
+    const res = await fetch("/api/data", {
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    // 👇 Show username nicely
+    if (data.user) {
+        document.getElementById("user").innerText =
+            "👤 " + data.user.preferred_username;
+    }
+
+    document.getElementById("output").innerText =
+        "Message: " + data.message;
+
+    // 👇 Role check
+    if (data.user && data.user.realm_access) {
+        const roles = data.user.realm_access.roles;
+
+        if (roles.includes("admin")) {
+            document.getElementById("adminBtn").style.display = "inline-block";
+        }
+    }
+}
+
+async function getAdminData() {
+    const res = await fetch("/api/admin-data", {
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    document.getElementById("output").innerText =
+        "🔑 " + data.message;
+}
+function goProfile() {
+    window.location.href = "/profile";
+}
+
+function goAdmin() {
+    window.location.href = "/admin";
+}
+</script>
+
+</body>
+</html>

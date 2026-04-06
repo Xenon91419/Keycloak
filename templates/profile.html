@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile</title>
+</head>
+<body>
+
+<h2>👤 User Profile</h2>
+
+<div id="info"></div>
+
+<button onclick="goHome()">Home</button>
+
+<script>
+async function loadProfile() {
+    const res = await fetch("/api/data", {
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    document.getElementById("info").innerText =
+        "Username: " + data.user.preferred_username +
+        "\nRoles: " + data.user.realm_access.roles.join(", ");
+}
+
+function goHome() {
+    window.location.href = "/";
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>
